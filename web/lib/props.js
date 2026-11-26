@@ -255,6 +255,8 @@ const BP = {
   squat:  [[ 320, 958], [ 378, 872], [ 265, 890], [ 332, 738], [ 398, 770], [ 460, 752], [ 370, 652]],
   hands:  [[ 320, 958], [ 385, 880], [ 295, 858], [ 400, 770], [ 406, 868], [ 410, 962], [ 466, 702]],
   plank:  [[  42, 955], [ 132, 905], [ 222, 862], [ 400, 772], [ 402, 868], [ 406, 962], [ 486, 728]],
+  hinge:  [[ 320, 958], [ 352, 872], [ 250, 812], [ 402, 700], [ 372, 776], [ 334, 848], [ 470, 640]],  // kettlebell swing, bottom
+  top:    [[ 320, 958], [ 324, 840], [ 318, 722], [ 316, 552], [ 400, 556], [ 486, 560], [ 326, 458]],  // kettlebell swing, arms level
   push:   [[  42, 958], [ 132, 940], [ 222, 918], [ 400, 885], [ 352, 918], [ 406, 962], [ 486, 845]],
   jump:   [[ 320, 800], [ 320, 682], [ 320, 564], [ 320, 394], [ 378, 330], [ 430, 250], [ 324, 300]],
   flat:   [[  30, 958], [ 125, 958], [ 222, 950], [ 392, 940], [ 460, 958], [ 526, 960], [ 482, 900]],
@@ -325,7 +327,7 @@ export const burpeeGuy = (g, look, o = {}) => {
   else { g.moveTo(26, 34); g.quadraticCurveTo(42, 52, 58, 32); g.stroke(); }
   g.restore();
   if (o.sweat) sweat(g, hd[0] - 10, hd[1] + 10, o.t ?? 0);
-  return { head: hd, chest: [(hp[0] + sh[0] * 2) / 3, (hp[1] + sh[1] * 2) / 3], hand: wr };
+  return { head: hd, chest: [(hp[0] + sh[0] * 2) / 3, (hp[1] + sh[1] * 2) / 3], hand: wr, shoulder: sh, hip: hp };
 };
 
 /** wall whiteboard with marker lines (diegetic sign). lines = ["BURPEES", "x 100"] */
@@ -400,4 +402,55 @@ export const smoke = (g, x, y, t, n = 5) => {
   for (let i = 0; i < n; i++) { const k = (t * 0.8 + i / n) % 1, r = 22 + 40 * k;
     g.globalAlpha = Math.min(1, (1 - k) * 1.6); ell(g, x + Math.sin(i * 2.3 + k * 4) * 40, y - k * 380, r, r * 0.85, "#6d6a72", 5); }
   g.globalAlpha = 1;
+};
+
+// ---------------------------------------------------------------- kettlebell story
+/** kettlebell swing cycle for burpeeGuy: ph 0..1 per rep, hinge -> top -> hinge. Returns { a, b, u } */
+export const swingCycle = (ph) => {
+  const x = ((ph % 1) + 1) % 1, up = x < 0.5, k = up ? x * 2 : (x - 0.5) * 2, s = k * k * (3 - 2 * k);
+  return up ? { a: "hinge", b: "top", u: s } : { a: "top", b: "hinge", u: s };
+};
+/** cast-iron kettlebell, handle grip at (x, y); rot turns it about the grip (0 = bell hangs straight down) */
+export const kettlebell2D = (g, x, y, s = 1, rot = 0, col = "#34373d") => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.lineCap = "round";
+  for (const [w, c] of [[30, INK], [18, shade(col, 1.25)]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(-34, 52); g.bezierCurveTo(-46, -14, 46, -14, 34, 52); g.stroke(); }
+  ell(g, 0, 98, 62, 58, col, 8);
+  rr(g, -38, 146, 76, 14, 6, shade(col, 0.8), 6);
+  g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.ellipse(-24, 80, 11, 22, 0.4, 0, Math.PI * 2); g.fill();
+  g.restore();
+};
+/** burlap grain sack, bottom centre at (x, y) */
+export const grainSack2D = (g, x, y, s = 1) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.moveTo(-70, 0); g.quadraticCurveTo(-88, -70, -52, -128); g.lineTo(-30, -150); g.lineTo(30, -150); g.lineTo(52, -128);
+  g.quadraticCurveTo(88, -70, 70, 0); g.closePath(); g.fillStyle = "#d9b77a"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  rr(g, -34, -160, 68, 16, 6, "#a8834a", 5);
+  for (let i = 0; i < 4; i++) ell(g, -16 + i * 11, -176 - (i % 2) * 8, 7, 11, "#f2d060", 3, 0.3);
+  g.lineWidth = 4; g.strokeStyle = "rgba(90,60,20,.35)"; g.beginPath(); g.moveTo(-40, -60); g.lineTo(40, -60); g.moveTo(-46, -30); g.lineTo(46, -30); g.stroke();
+  g.restore();
+};
+/** market balance scale. tilt > 0 drops the LEFT pan. left/right(g, x, y) draw what sits on each pan (y = pan surface). */
+export const balanceScale2D = (g, tilt = 0, left = null, right = null) => {
+  const cx = 300, by = 360, L = 220, a = Math.max(-0.35, Math.min(0.35, tilt * 0.35));
+  rr(g, cx - 120, 950, 240, 26, 10, "#7a4e2e", 7);
+  rr(g, cx - 14, by, 28, 595, 8, "#8a5a3a", 7);
+  const ends = [-1, 1].map((sd) => [cx + sd * L * Math.cos(a), by - sd * L * Math.sin(a)]);
+  g.save(); g.translate(cx, by); g.rotate(-a); rr(g, -L - 10, -10, 2 * L + 20, 20, 8, "#c99a4a", 7); g.restore();
+  ell(g, cx, by, 20, 20, "#e0b04a", 6);
+  ends.forEach(([ex, ey], i) => {
+    const py = ey + 230;
+    g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 70, py); g.moveTo(ex, ey); g.lineTo(ex + 70, py); g.stroke();
+    const fill = i === 0 ? left : right; if (fill) fill(g, ex, py);
+    g.beginPath(); g.ellipse(ex, py, 92, 22, 0, 0, Math.PI); g.fillStyle = "#c99a4a"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.moveTo(ex - 92, py); g.lineTo(ex + 92, py); g.stroke();
+  });
+};
+/** cash notes fluttering out of a point (x, y); t = seconds since they fly */
+export const cashFly = (g, t, x = 300, y = 500, n = 8) => {
+  for (let i = 0; i < n; i++) { const tt = t - i * 0.06; if (tt <= 0) continue;
+    const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1), px = x + (r1 < 0.5 ? -1 : 1) * (160 + r1 * 500) * tt + Math.sin(tt * 7 + i) * 30, py = y - 200 * tt + 300 * tt * tt;
+    if (py > 990) continue;
+    g.save(); g.translate(px, py); g.rotate(Math.sin(tt * 6 + i) * 0.8); g.scale(1, Math.abs(Math.cos(tt * 5 + i)) * 0.7 + 0.3);
+    rr(g, -42, -22, 84, 44, 5, "#8fd18a", 5); ell(g, 0, 0, 13, 13, "#5aa456", 4); g.restore(); }
 };

@@ -381,3 +381,63 @@ export const labDesk = (E, parent, x = 0, z = 0) => {
   }
   return t;
 };
+
+/** 1700s Russian market square: plank stalls with striped awnings, sacks, an onion-dome church behind. Opens toward +z. */
+export const market = (E, parent, o = {}) => {
+  const g = G(parent, o.x ?? 0, 0, o.z ?? 0), wood = E.toon("#ffffff", E.PAINT.wood());
+  const yard = ground(E, g, E.PAINT.stone(), 70, 0.5, "#cbbfa8"); yard.position.y = 0.012;
+  const stall = (x, z, col) => {
+    const s = G(g, x, 0, z);
+    for (const sx of [-1.3, 1.3]) for (const sz of [-0.5, 0.5]) E.tbox(s, 0.12, 2.4, 0.12, wood, sx, 0, sz);
+    E.tbox(s, 2.8, 0.9, 1.0, wood, 0, 0, 0.1);
+    const aw = E.ctex("awning" + col, 128, 128, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#f4efe2" : col; c.fillRect(i * 16, 0, 16, 128); } });
+    const a = E.tbox(s, 3.0, 0.08, 1.5, E.toon("#ffffff", aw), 0, 2.4, 0.1, 0, 1); a.rotation.x = 0.22;
+    for (let i = 0; i < 3; i++) E.add(s, new THREE.SphereGeometry(0.22, 10, 8), E.toon(["#d9b77a", "#e8a33a", "#9bc45a"][i]), -0.8 + i * 0.8, 1.0, 0.1);
+    return s;
+  };
+  stall(-3.6, -3.2, "#d8423a"); stall(3.6, -3.2, "#3a6ad8"); stall(0, -6.5, "#2a9a50");
+  // onion-dome church far behind
+  const ch = G(g, -2, 0, -22), white = E.toon("#f4efe6");
+  E.tbox(ch, 8, 7, 6, white, 0, 0, 0);
+  for (const [dx, h, r, col] of [[0, 12, 1.6, "#e0b04a"], [-3, 9, 1.0, "#3a8ad8"], [3, 9, 1.0, "#3a8ad8"]]) {
+    E.cyl(ch, r * 0.8, r * 0.8, h - 7, white, dx, 7, 0, 16);
+    const d = E.add(ch, new THREE.SphereGeometry(r * 1.15, 18, 12), E.toon(col), dx, h + r * 0.6, 0); d.scale.y = 1.1;
+    E.add(ch, new THREE.ConeGeometry(r * 0.6, r * 1.4, 16), E.toon(col), dx, h + r * 1.9, 0);
+  }
+  for (const [x, z] of [[5.5, -1.5], [6.1, -1.9], [-6, -1.2]]) E.add(g, new THREE.SphereGeometry(0.35, 10, 8), E.toon("#d9b77a"), x, 0.3, z).scale.y = 1.2;
+  return g;
+};
+
+/** circus ring: striped big-top wall behind, a round red-and-gold ring platform, bunting. Opens toward +z. Returns { g, ringY } */
+export const circusRing = (E, parent, o = {}) => {
+  const g = G(parent, o.x ?? 0, 0, o.z ?? 0);
+  const sand = ground(E, g, E.PAINT.stone(), 60, 0.5, "#e8c98a"); sand.position.y = 0.012;
+  const stripes = E.ctex("bigtop", 256, 64, (c) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? "#f6efe0" : "#d8323a"; c.fillRect(i * 16, 0, 16, 64); } });
+  const wall = E.add(g, new THREE.CylinderGeometry(9, 9, 7, 48, 1, true, Math.PI * 0.6, Math.PI * 0.8), E.toon("#ffffff", stripes, { side: THREE.DoubleSide }), 0, 3.5, 1);
+  const roof = E.add(g, new THREE.ConeGeometry(9.2, 5, 48, 1, true), E.toon("#ffffff", stripes, { side: THREE.DoubleSide }), 0, 9.5, 1);
+  E.cyl(g, 1.9, 2.0, 0.4, E.toon("#d8323a"), 0, 0, 0, 40);
+  E.cyl(g, 1.95, 1.95, 0.06, E.toon("#e0b04a"), 0, 0.4, 0, 40);
+  E.cyl(g, 0.12, 0.12, 9, E.toon("#e0b04a"), -4, 0, -3, 10); E.cyl(g, 0.12, 0.12, 9, E.toon("#e0b04a"), 4, 0, -3, 10);
+  for (let i = 0; i < 12; i++) { const fl = new THREE.Shape(); fl.moveTo(-0.25, 0); fl.lineTo(0.25, 0); fl.lineTo(0, -0.45); fl.closePath();
+    E.add(g, new THREE.ShapeGeometry(fl), E.toon(["#ffd23f", "#3a6ad8", "#2a9a50"][i % 3], null, { side: THREE.DoubleSide }), -3.6 + i * 0.66, 6.2 - Math.sin((i / 11) * Math.PI) * 0.8, -3); }
+  return { g, ringY: 0.46 };
+};
+
+/** little hatchback, side on along x, door on the +z side hinged at its front (-x) edge.
+ *  setDoor(k): 0 shut .. 1 wide open toward +z. Returns { g, setDoor, doorEnd(k) -> [x, z] world } */
+export const car = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z), col = o.col ?? "#3bceac";
+  E.tbox(g, 3.6, 0.75, 1.7, E.toon(col), 0, 0.3, 0);
+  E.tbox(g, 2.2, 0.7, 1.55, E.toon(col), 0.15, 1.05, 0);
+  E.tbox(g, 2.0, 0.55, 1.58, E.toon("#bfe0ff", null, { emissive: "#3a5a7a" }), 0.15, 1.1, 0);
+  for (const [wx, wz] of [[-1.15, 0.8], [1.15, 0.8], [-1.15, -0.8], [1.15, -0.8]]) { const w = E.add(g, new THREE.CylinderGeometry(0.36, 0.36, 0.25, 18), E.toon("#26292d"), wx, 0.36, wz); w.rotation.x = Math.PI / 2; }
+  for (const sx of [-1, 1]) E.add(g, new THREE.SphereGeometry(0.13, 10, 8), E.toon(sx > 0 ? "#ff5a5f" : "#fff4c0", null, { emissive: sx > 0 ? "#801010" : "#a08030" }), sx * 1.8, 0.75, 0.55);
+  const hinge = G(g, -0.55, 0, 0.86), Ld = 1.15;
+  E.tbox(hinge, Ld, 0.75, 0.07, E.toon(col), Ld / 2, 0.3, 0);
+  E.tbox(hinge, Ld - 0.1, 0.5, 0.06, E.toon("#bfe0ff", null, { emissive: "#3a5a7a" }), Ld / 2 + 0.05, 1.08, 0);
+  E.tbox(hinge, 0.25, 0.05, 0.1, E.toon("#d9d9d9"), Ld - 0.25, 0.85, 0.05);
+  const setDoor = (k) => { hinge.rotation.y = -k * 1.1; };
+  const doorEnd = (k) => [x - 0.55 + Ld * Math.cos(k * 1.1), z + 0.86 + Ld * Math.sin(k * 1.1)];
+  setDoor(0);
+  return { g, setDoor, doorEnd };
+};
