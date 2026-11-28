@@ -441,3 +441,26 @@ export const car = (E, parent, x = 0, z = 0, o = {}) => {
   setDoor(0);
   return { g, setDoor, doorEnd };
 };
+
+/** 1940s radar test set: grey steel cabinet with dials and a glowing tube window, a horn antenna on top.
+ *  Faces +z. setGlow(k) 0..1 pulses the tube. Returns { g, setGlow } */
+export const radarMachine = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z, o.ry ?? 0), steel = E.toon(o.col ?? "#8a96a3"), dark = E.toon("#3a4048");
+  E.tbox(g, 1.2, 1.7, 0.8, steel, 0, 0, 0);
+  E.tbox(g, 1.26, 0.08, 0.86, dark, 0, 1.7, 0);
+  const tube = E.toon("#ffb35c", null, { emissive: "#c2501a" });
+  E.tbox(g, 0.5, 0.36, 0.04, tube, -0.2, 1.05, 0.41);
+  for (let i = 0; i < 3; i++) { const d = E.add(g, new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16), E.toon(["#f4efe2", "#ffd23f", "#f4efe2"][i]), 0.35, 1.3 - i * 0.28, 0.42); d.rotation.x = Math.PI / 2; }
+  E.tbox(g, 0.9, 0.06, 0.04, dark, 0, 0.6, 0.41);
+  E.tbox(g, 0.9, 0.06, 0.04, dark, 0, 0.4, 0.41);
+  for (const sx of [-0.45, 0.45]) E.tbox(g, 0.1, 0.1, 0.7, dark, sx, 0, 0);
+  // horn antenna on a short mast
+  E.cyl(g, 0.05, 0.05, 0.35, dark, 0.2, 1.75, 0, 10);
+  const horn = E.add(g, new THREE.CylinderGeometry(0.28, 0.06, 0.5, 4, 1, true), E.toon("#b5bec8", null, { side: THREE.DoubleSide }), 0.2, 2.25, 0.05);
+  horn.rotation.x = Math.PI / 2 - 0.5; horn.rotation.y = Math.PI / 4;
+  // cable to the floor
+  E.cyl(g, 0.03, 0.03, 0.6, dark, -0.62, 0, -0.2, 8);
+  const base = new THREE.Color("#c2501a");
+  const setGlow = (k) => { tube.emissive.copy(base).multiplyScalar(0.6 + 0.9 * k); };
+  return { g, setGlow };
+};

@@ -454,3 +454,140 @@ export const cashFly = (g, t, x = 300, y = 500, n = 8) => {
     g.save(); g.translate(px, py); g.rotate(Math.sin(tt * 6 + i) * 0.8); g.scale(1, Math.abs(Math.cos(tt * 5 + i)) * 0.7 + 0.3);
     rr(g, -42, -22, 84, 44, 5, "#8fd18a", 5); ell(g, 0, 0, 13, 13, "#5aa456", 4); g.restore(); }
 };
+
+// ---------------------------------------------------------------- microwave story
+/** candy bar (plain foil wrapper, no brand) centred at (x, y); melt 0..1 sags it and grows chocolate drips */
+export const chocolateBar2D = (g, x, y, s = 1, melt = 0, t = 0) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const sag = 26 * melt;
+  // chocolate body: a bar that sags in the middle as it melts
+  g.beginPath(); g.moveTo(-70, -34); g.quadraticCurveTo(0, -34 + sag * 1.4, 70, -34); g.lineTo(70, 34); g.quadraticCurveTo(0, 34 + sag * 2.2, -70, 34); g.closePath();
+  g.fillStyle = mix("#6b3a1f", "#7a4424", melt); g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  if (melt < 0.6) { g.strokeStyle = "rgba(40,15,5,.55)"; g.lineWidth = 4; for (const dx of [-25, 25]) { g.beginPath(); g.moveTo(dx, -30 + sag); g.lineTo(dx, 30 + sag); g.stroke(); } }
+  // foil sleeve on the right half (silver, blank)
+  rr(g, 10, -40, 70, 80, 8, "#cfd6de", 6); g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(22, -32, 10, 64);
+  // drips
+  for (let i = 0; i < 4; i++) { const dx = -55 + i * 22, L = melt * (40 + 70 * Math.abs(Math.sin(i * 2.3))) + Math.sin(t * 3 + i) * 6 * melt;
+    if (L < 4) continue; const y0 = 30 + sag * (1 - Math.abs(dx) / 70) * 2;
+    g.beginPath(); g.moveTo(dx - 9, y0); g.lineTo(dx - 7, y0 + L); g.arc(dx, y0 + L, 8, Math.PI, 0, true); g.lineTo(dx + 9, y0); g.closePath();
+    g.fillStyle = "#7a4424"; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
+  g.restore();
+};
+
+/** one popped kernel */
+export const popcorn2D = (g, x, y, s = 1, rot = 0) => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  for (const [dx, dy, r] of [[-12, -6, 16], [10, -10, 15], [0, 8, 15], [14, 8, 11]]) ell(g, dx, dy, r, r * 0.9, "#fff8e0", 5);
+  ell(g, -2, 2, 7, 5, "#f2c14a", 0);
+  g.restore();
+};
+/** kernels burst out of (x, y): t = seconds since the first pop; they fall to the floor (y 975) and stay there */
+export const popcornBurst = (g, t, x = 300, y = 500, n = 40, spread = 1) => {
+  for (let i = 0; i < n; i++) { const tt = t - (i % 10) * 0.035; if (tt <= 0) continue;
+    const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1), r2 = Math.abs(Math.sin(i * 78.233) * 12543.12 % 1);
+    const vx = (r1 - 0.5) * 900 * spread, vy = -(500 + r2 * 700);
+    let px = x + vx * tt, py = y + vy * tt + 1100 * tt * tt, rot = tt * (r1 * 14 - 7);
+    if (py > 955) { py = 955 - (i % 3) * 10; const tl = (-vy - Math.sqrt(vy * vy + 4 * 1100 * (955 - y))) / (-2 * 1100); px = x + vx * Math.max(0, tl); rot = r1 * 6; }
+    popcorn2D(g, px, py, 0.9 + r2 * 0.5, rot); }
+};
+/** small bowl of kernels held at (x, y); full 0..1 */
+export const bowl2D = (g, x, y, s = 1, kernels = 1) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (kernels > 0) for (let i = 0; i < 9; i++) ell(g, -60 + i * 15, -8 - Math.abs(Math.sin(i * 1.7)) * 14, 9, 8, "#f2c14a", 4);
+  g.beginPath(); g.moveTo(-90, -10); g.quadraticCurveTo(-80, 60, 0, 62); g.quadraticCurveTo(80, 60, 90, -10); g.closePath();
+  g.fillStyle = "#e2453c"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(-60, 6, 16, 30);
+  g.restore();
+};
+
+/** egg standing on a tiny cup at (x, y = cup base); shake 0..1 trembles it */
+export const egg2D = (g, x, y, s = 1, shake = 0, t = 0) => {
+  g.save(); g.translate(x + Math.sin(t * 70) * 7 * shake, y); g.scale(s, s);
+  rr(g, -38, -40, 76, 40, 10, "#5e60ce", 6);
+  g.save(); g.rotate(Math.sin(t * 55) * 0.08 * shake); ell(g, 0, -105, 52, 68, "#fbf3e2", 7);
+  g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(-18, -130, 9, 18, -0.3, 0, Math.PI * 2); g.fill(); g.restore();
+  if (shake > 0.4) { g.lineWidth = 5; g.strokeStyle = INK; for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(sd * (70 + i * 16), -140 + i * 26); g.lineTo(sd * (86 + i * 16), -150 + i * 26); g.stroke(); } }
+  g.restore();
+};
+/** egg explosion from (x, y): yolk + white splats + shell bits, t seconds */
+export const eggBlast = (g, t, x = 300, y = 500, s = 1) => {
+  const k = Math.min(1, t * 4);
+  g.save(); g.translate(x, y); g.scale(s, s);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.3, r = (60 + 260 * k) * (0.7 + 0.3 * Math.sin(i * 3.1)), sz = 26 * (1 - 0.4 * k);
+    ell(g, Math.cos(a) * r, Math.sin(a) * r * 0.8 + 400 * t * t, sz, sz * 0.8, i % 3 ? "#fbf3e2" : "#ffbf1f", 5); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 120 + 360 * k; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r * 0.7 + 600 * t * t); g.rotate(t * 9 + i);
+    g.beginPath(); g.moveTo(-18, 0); g.lineTo(0, -16); g.lineTo(18, 0); g.lineTo(6, 4); g.lineTo(0, -4); g.lineTo(-6, 4); g.closePath(); g.fillStyle = "#fbf3e2"; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore(); }
+  if (t < 0.2) ell(g, 0, 0, 90 + 300 * t, 80 + 260 * t, "rgba(255,246,200,.9)", 0);
+  g.restore();
+};
+/** yolk splattered over a face centred at (x, y); drip grows with t */
+export const yolkFace = (g, x, y, s = 1, t = 0) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const blobs = [[-50, -40, 46], [30, -20, 52], [-10, 40, 40], [60, 50, 28], [-70, 30, 24]];
+  for (const [dx, dy, r] of blobs) ell(g, dx, dy, r, r * 0.85, "#fbf3e2", 6);
+  ell(g, 10, 0, 44, 40, "#ffbf1f", 6); g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(-4, -14, 10, 7, -0.4, 0, Math.PI * 2); g.fill();
+  const L = Math.min(110, 30 + t * 50);
+  g.beginPath(); g.moveTo(0, 30); g.lineTo(2, 30 + L); g.arc(10, 30 + L, 8, Math.PI, 0, true); g.lineTo(22, 30); g.closePath(); g.fillStyle = "#ffbf1f"; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+  g.restore();
+};
+
+/** soup bowl seen from the front with water drops (little faces) inside; energy 0..1 = how hard they shake */
+export const waterDance = (g, t, energy = 0, x = 300, y = 640) => {
+  // steam
+  if (energy > 0.4) for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; g.globalAlpha = (1 - k) * (energy - 0.3);
+    g.lineWidth = 12; g.strokeStyle = "#ffffff"; g.beginPath(); const sx = x - 90 + i * 90; g.moveTo(sx, y - 140 - k * 200);
+    g.bezierCurveTo(sx + 30, y - 190 - k * 200, sx - 30, y - 240 - k * 200, sx, y - 290 - k * 200); g.stroke(); }
+  g.globalAlpha = 1;
+  ell(g, x, y - 120, 230, 50, "#ff9f6b", 8);
+  for (let i = 0; i < 6; i++) { const j = energy * (18 + 10 * (i % 2)), dx = -160 + i * 64 + Math.sin(t * 40 + i * 2) * j, dy = -150 - (i % 2) * 40 + Math.cos(t * 47 + i) * j;
+    const X = x + dx, Y = y + dy;
+    g.beginPath(); g.moveTo(X, Y - 46); g.quadraticCurveTo(X + 34, Y + 2, X, Y + 26); g.quadraticCurveTo(X - 34, Y + 2, X, Y - 46);
+    g.fillStyle = "#6ec6ff"; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+    ell(g, X - 9, Y + 2, 4, energy > 0.5 ? 6 : 4, INK, 0); ell(g, X + 9, Y + 2, 4, energy > 0.5 ? 6 : 4, INK, 0);
+    g.lineWidth = 4; g.beginPath(); if (energy > 0.5) g.arc(X, Y + 10, 8, 0.1, Math.PI - 0.1); else { g.moveTo(X - 6, Y + 13); g.lineTo(X + 6, Y + 13); } g.stroke();
+    if (energy > 0.2) { g.lineWidth = 5; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(X + sd * 40, Y - 20); g.lineTo(X + sd * 52, Y - 10); g.moveTo(X + sd * 42, Y); g.lineTo(X + sd * 56, Y + 6); g.stroke(); } } }
+  g.beginPath(); g.moveTo(x - 240, y - 120); g.quadraticCurveTo(x - 220, y + 40, x, y + 50); g.quadraticCurveTo(x + 220, y + 40, x + 240, y - 120); g.closePath();
+  g.fillStyle = "#f4f1ea"; g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  g.lineWidth = 10; g.strokeStyle = "#3a6ad8"; g.beginPath(); g.moveTo(x - 228, y - 80); g.quadraticCurveTo(x, y - 40, x + 228, y - 80); g.stroke();
+};
+/** zig-zag microwave beams travelling right from x0 */
+export const microBeams = (g, t, x0 = 0, y = 450, n = 3) => {
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (let i = 0; i < n; i++) { const yy = y + (i - (n - 1) / 2) * 110, off = (t * 260 + i * 40) % 60;
+    for (const [w, c] of [[16, INK], [9, "#ffd23f"]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath();
+      for (let k = 0; k <= 14; k++) { const xx = x0 + k * 22 - off; if (xx < x0) continue; g.lineTo(xx, yy + (k % 2 ? -18 : 18)); } g.stroke(); } }
+};
+/** wall thermometer; level 0..1 */
+export const thermometer2D = (g, x, y, s = 1, level = 0) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rr(g, -34, -330, 68, 360, 34, "#f8f8f4", 8); ell(g, 0, 40, 52, 52, "#e2453c", 8);
+  const top = 10 - level * 310; rr(g, -14, top, 28, 40 - top, 12, "#e2453c", 0);
+  g.lineWidth = 5; g.strokeStyle = INK; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(18, -280 + i * 50); g.lineTo(30, -280 + i * 50); g.stroke(); }
+  g.restore();
+};
+/** wavy heat lines rising from (x, y) */
+export const heatWaves = (g, t, x = 300, y = 300, n = 4) => {
+  g.lineWidth = 7; g.strokeStyle = "rgba(255,140,60,.85)"; g.lineCap = "round";
+  for (let i = 0; i < n; i++) { const k = (t * 0.7 + i / n) % 1, sx = x - 160 + i * (320 / Math.max(1, n - 1)), sy = y - k * 160; g.globalAlpha = Math.sin(Math.PI * k);
+    g.beginPath(); for (let j = 0; j <= 8; j++) g.lineTo(sx + Math.sin(j * 1.2 + t * 6) * 12, sy - j * 14); g.stroke(); }
+  g.globalAlpha = 1;
+};
+/** tear-off wall calendar showing a year */
+export const calendar2D = (g, year = "1945", sub = "") => {
+  rr(g, 110, 250, 380, 440, 16, "#fbf6ea", 10); rr(g, 110, 250, 380, 110, 14, "#e2453c", 10);
+  for (const dx of [190, 410]) rr(g, dx - 12, 225, 24, 60, 8, "#9aa1aa", 6);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#241726";
+  g.font = "bold 140px Arial Black, Arial, sans-serif"; g.fillText(year, 300, 500, 350);
+  if (sub) { g.font = "bold 50px Arial, sans-serif"; g.fillText(sub, 300, 620, 350); }
+};
+/** a single small banknote with a big label ("$2"); droop 0..1 bends it limp */
+export const bill2D = (g, x, y, s = 1, label = "$2", droop = 0) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const d = droop * 70;
+  g.beginPath(); g.moveTo(-90, -45); g.quadraticCurveTo(0, -45 + d * 0.6, 90, -45 + d * 1.6); g.lineTo(90, 45 + d * 1.6); g.quadraticCurveTo(0, 45 + d * 0.6, -90, 45); g.closePath();
+  g.fillStyle = "#8fd18a"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  ell(g, 0, d * 0.5, 30, 30, "#5aa456", 4);
+  g.fillStyle = "#1f4a22"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 46px Arial Black, Arial, sans-serif";
+  g.fillText(label, -54, -18 + d * 0.15); g.fillText(label, 54, 20 + d * 1.2);
+  g.restore();
+};
