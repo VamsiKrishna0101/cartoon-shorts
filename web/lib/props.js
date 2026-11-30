@@ -275,7 +275,7 @@ export const burpeeCycle = (ph, o = {}) => {
 };
 export const burpeeGuy = (g, look, o = {}) => {
   const A = BP[o.a ?? "stand"], B = BP[o.b ?? o.a ?? "stand"], u = o.u ?? 0;
-  const J = A.map((p, i) => [p[0] + (B[i][0] - p[0]) * u, p[1] + (B[i][1] - p[1]) * u]);
+  const J = o.joints ?? A.map((p, i) => [p[0] + (B[i][0] - p[0]) * u, p[1] + (B[i][1] - p[1]) * u]);
   const [an, kn, hp, sh, el, wr, hd] = J;
   const pants = look.pants ?? "#2a2d33", jacket = look.jacket ?? "#2f6fd6", skin = look.skin ?? "#ffe2c2", boots = look.boots ?? "#f4f1ea";
   const far = (c) => mix(c, INK, 0.35);
@@ -292,7 +292,7 @@ export const burpeeGuy = (g, look, o = {}) => {
   stick(g, [hp, kn, an], 32, pants); foot(an, boots);
   stick(g, [sh, el, wr], 24, jacket); ell(g, wr[0], wr[1], 17, 17, skin, 6);
   // head, tilted with the torso
-  const tilt = Math.atan2(sh[0] - hp[0], hp[1] - sh[1]) * 0.45;
+  const tilt = o.headRot ?? Math.atan2(sh[0] - hp[0], hp[1] - sh[1]) * 0.45;
   g.save(); g.translate(hd[0], hd[1]); g.rotate(tilt);
   ell(g, 0, 0, 74, 84, skin, 8);
   if (look.hat === "cap") {
@@ -590,4 +590,86 @@ export const bill2D = (g, x, y, s = 1, label = "$2", droop = 0) => {
   g.fillStyle = "#1f4a22"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 46px Arial Black, Arial, sans-serif";
   g.fillText(label, -54, -18 + d * 0.15); g.fillText(label, 54, 20 + d * 1.2);
   g.restore();
+};
+
+// ---------------------------------------------------------------- pilates story
+/** coil spring from (x0,y0) to (x1,y1); coils spread as it stretches. o = { n coils, w width, col, hooks } */
+export const spring2D = (g, x0, y0, x1, y1, o = {}) => {
+  const n = o.n ?? 9, w = o.w ?? 20, col = o.col ?? "#c9ced6";
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, lead = Math.min(26, L * 0.12);
+  const pts = [[x0, y0], [x0 + ux * lead, y0 + uy * lead]];
+  for (let i = 0; i <= n * 2; i++) { const k = lead + (L - 2 * lead) * (i / (n * 2)), side = i === 0 || i === n * 2 ? 0 : i % 2 ? 1 : -1;
+    pts.push([x0 + ux * k + nx * w * side, y0 + uy * k + ny * w * side]); }
+  pts.push([x1, y1]);
+  stick(g, pts, 7, col);
+  ell(g, x0, y0, 9, 9, "#7a808a", 5); ell(g, x1, y1, 9, 9, "#7a808a", 5);
+};
+/** tension lines either side of a stretched spring/strap at (x, y); t seconds, k strength 0..1 */
+export const tension = (g, x, y, t, k = 1) => {
+  if (k <= 0.02) return;
+  g.strokeStyle = INK; g.lineCap = "round";
+  for (let i = 0; i < 3; i++) { const j = Math.sin(t * 40 + i * 2) * 4 * k; g.lineWidth = 6;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x + sd * (40 + i * 6) + j, y - 40 + i * 40); g.lineTo(x + sd * (62 + i * 6) + j, y - 50 + i * 40); g.stroke(); } }
+};
+/** two-bone IK: knee point bending "up" (negative y) between hip and ankle */
+const knee2 = (hp, an, L1, L2, up = -1) => {
+  const dx = an[0] - hp[0], dy = an[1] - hp[1], d = Math.min(L1 + L2 - 0.5, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+  const c = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+  const k = [hp[0] + Math.cos(a + up * c) * L1, hp[1] + Math.sin(a + up * c) * L1];
+  const real = [hp[0] + Math.cos(a) * d, hp[1] + Math.sin(a) * d];
+  return [k, Math.hypot(dx, dy) > d ? real : an];
+};
+/** joints for a person lying on their back, head to the left, torso resting on surface y; feet aimed at `ankle`.
+ *  arm = 0 by the sides .. 1 reaching up (forward toward the feet). Feed to burpeeGuy({ joints, headRot: -PI/2 }). */
+export const lyingJoints = (hipX, surf, ankle, arm = 0) => {
+  const y = surf - 38, hp = [hipX, y], sh = [hipX - 150, y];
+  const [kn, an] = knee2(hp, ankle, 135, 140, -1);
+  const el = [sh[0] + 55 + 20 * arm, y + 16 - 80 * arm], wr = [sh[0] + 120 + 30 * arm, y + 20 - 150 * arm];
+  return [an, kn, hp, sh, el, wr, [hipX - 240, y - 18]];
+};
+/** 1910s iron hospital bed, side view, with a patient on it. o = { look, k: leg press 0 (feet up) .. 1 (pushed down),
+ *  spring: 0 none .. 1 tied on (grows in), expr, blink, t, sweat, blanket } */
+export const springBed2D = (g, o = {}) => {
+  const iron = "#e8ebe6", t = o.t ?? 0, top = 720;
+  // posts + frame
+  stick(g, [[40, 975], [40, 560]], 14, iron); stick(g, [[40, 600], [40, 560], [110, 560], [110, 720]], 10, iron);
+  stick(g, [[575, 975], [575, 330]], 14, iron);
+  if (o.spring) stick(g, [[575, 340], [470, 340]], 12, iron); // overhead arm for the spring
+  rr(g, 40, top, 535, 40, 10, "#d9d4c8", 7); // mattress
+  stick(g, [[40, 790], [575, 790]], 10, iron);
+  // patient
+  const k = o.k ?? 0, up = [470, 600], dn = [560, 690];
+  const an = o.spring ? [up[0] + (dn[0] - up[0]) * k, up[1] + (dn[1] - up[1]) * k] : [560, 700];
+  const J = lyingJoints(345, top, an, 0);
+  const r = burpeeGuy(g, o.look ?? {}, { joints: J, headRot: -Math.PI / 2, expr: o.expr ?? "smile", blink: o.blink, t, sweat: o.sweat });
+  if (o.blanket) rr(g, 190, top - 70, 170, 74, 30, o.blanket, 7);
+  if (o.spring) {
+    const s = Math.min(1, o.spring), ax = 480, ay = 345, fx = J[0][0], fy = J[0][1] - 10;
+    spring2D(g, ax, ay, ax + (fx - ax) * s, ay + (fy - ay) * s, { n: 8, w: 16 });
+    if (s >= 1) tension(g, (ax + fx) / 2, (ay + fy) / 2, t, k > 0.6 ? (k - 0.6) * 2.5 : 0);
+  }
+  return r;
+};
+/** pilates reformer, side view, with a person on the carriage doing footwork. o = { look, k: 0 knees bent .. 1 legs long,
+ *  springs (count), expr, blink, t, sweat, core: 0..1 belly glow, flat: lie flat & relax (legs down) } */
+export const reformer2D = (g, o = {}) => {
+  const k = o.k ?? 0, t = o.t ?? 0, frame = o.frame ?? "#c9a46a", rail = 850;
+  for (const x of [50, 300, 555]) stick(g, [[x, 975], [x, rail]], 12, "#3a3a42");
+  rr(g, 20, rail - 10, 570, 34, 12, frame, 7); // frame box
+  stick(g, [[548, rail], [548, 640], [580, 640], [580, rail]], 10, "#9aa1aa"); // footbar
+  const cx = 170 - 60 * k; // carriage slides left as legs extend
+  // springs: from carriage front edge to the frame's foot end
+  const n = o.springs ?? 3;
+  for (let i = 0; i < n; i++) spring2D(g, cx + 250, rail + 6 + i * 3, 520, rail + 6 + i * 3, { n: 7, w: 9, col: ["#ff5a5f", "#3bceac", "#ffd23f", "#5e60ce"][i % 4] });
+  rr(g, cx, rail - 50, 255, 46, 14, o.pad ?? "#5e60ce", 7); // carriage pad
+  rr(g, cx - 40, rail - 74, 60, 44, 14, shade(o.pad ?? "#5e60ce", 0.8), 7); // headrest
+  const hipX = cx + 215;
+  const an = o.flat ? [hipX + 250, rail - 60] : [548, 660];
+  const J = lyingJoints(hipX, rail - 50, an, o.arm ?? 0);
+  if (o.core) { g.save(); g.globalAlpha = 0.55 * o.core; ell(g, hipX - 70, rail - 90, 120, 60, "#ffd23f", 0); g.restore(); }
+  const r = burpeeGuy(g, o.look ?? {}, { joints: J, headRot: -Math.PI / 2, expr: o.expr ?? "smile", blink: o.blink, t, sweat: o.sweat });
+  if (o.core) { g.save(); g.globalAlpha = o.core; g.strokeStyle = "#ffb300"; g.lineWidth = 6; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + t * 2;
+    g.beginPath(); g.moveTo(hipX - 70 + Math.cos(a) * 90, rail - 100 + Math.sin(a) * 50); g.lineTo(hipX - 70 + Math.cos(a) * 125, rail - 100 + Math.sin(a) * 70); g.stroke(); } g.restore(); }
+  if (n && k > 0.5) tension(g, cx + 385, rail + 10, t, (k - 0.5) * 2);
+  return r;
 };

@@ -464,3 +464,39 @@ export const radarMachine = (E, parent, x = 0, z = 0, o = {}) => {
   const setGlow = (k) => { tube.emissive.copy(base).multiplyScalar(0.6 + 0.9 * k); };
   return { g, setGlow };
 };
+
+/** WWI internment camp on a small island: sea disc, sandy island with grass top, wooden huts in a row (along -z),
+ *  a barbed-wire fence ring (posts + wire rings), a guard tower. Centre at (x, z), island top at y = 0.3. Fence radius o.fence (10). */
+export const islandCamp = (E, parent, o = {}) => {
+  const g = G(parent, o.x ?? 0, 0, o.z ?? 0), R = o.r ?? 15, FR = o.fence ?? 10, top = 0.3;
+  const sea = E.add(g, new THREE.CircleGeometry(o.sea ?? 70, 48), E.toon("#3f8fc9", null, { emissive: "#0e3a5c" }), 0, 0.06, 0); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true;
+  const isl = E.add(g, new THREE.CylinderGeometry(R, R + 1.6, top, 40), E.toon("#ffffff", E.PAINT.sand()), 0, top / 2, 0);
+  const lawn = E.add(g, new THREE.CylinderGeometry(R - 1.2, R - 1.2, 0.04, 40), E.toon("#ffffff", E.PAINT.grass()), 0, top + 0.01, 0); lawn.receiveShadow = true;
+  // foam ring
+  const foam = E.add(g, new THREE.RingGeometry(R + 1.5, R + 2.3, 48), E.toon("#eaf6ff"), 0, 0.07, 0); foam.rotation.x = -Math.PI / 2;
+  const wood = E.toon("#ffffff", E.PAINT.wood()), roof = E.toon("#5a5f66");
+  for (let i = -1; i <= 1; i++) { // long barrack huts behind
+    const h = G(g, i * 5.2, top, -6.5);
+    E.tbox(h, 4.2, 2.2, 3, wood, 0, 0, 0);
+    const sh = new THREE.Shape(); sh.moveTo(-2.35, 0); sh.lineTo(2.35, 0); sh.lineTo(0, 1.1); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 3.3, bevelEnabled: false }); geo.translate(0, 2.2, -1.65); E.add(h, geo, roof, 0, 0, 0);
+    E.tbox(h, 0.8, 1.5, 0.06, E.toon("#3a2a20"), 0, 0, 1.52);
+    for (const sx of [-1.4, 1.4]) E.tbox(h, 0.7, 0.6, 0.06, E.toon("#bfe0ff", null, { emissive: "#4a6a8a" }), sx, 1.1, 1.52);
+  }
+  // fence: posts in a ring, wire rings, little barbs
+  const post = E.toon("#6a5040"), wire = E.toon("#3a3a42");
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; E.cyl(g, 0.06, 0.07, 2.3, post, Math.cos(a) * FR, top, Math.sin(a) * FR, 8); }
+  for (const y of [0.3, 0.7, 1.05, 2.0]) { const w = E.add(g, new THREE.TorusGeometry(FR, 0.016, 5, 160), wire, 0, top + y, 0); w.rotation.x = Math.PI / 2; }
+  for (let i = 0; i < 160; i++) { const a = (i / 160) * Math.PI * 2 + 0.01, y = [0.3, 0.7, 1.05, 2.0][i % 4];
+    const b = E.add(g, new THREE.BoxGeometry(0.11, 0.015, 0.015), wire, Math.cos(a) * FR, top + y, Math.sin(a) * FR); b.rotation.set(0.7, a, 0.7); }
+  // guard tower (back right, inside the fence)
+  const tw = G(g, o.towerX ?? 7, top, o.towerZ ?? -4);
+  for (const sx of [-0.8, 0.8]) for (const sz of [-0.8, 0.8]) E.tbox(tw, 0.14, 4.2, 0.14, wood, sx, 0, sz);
+  E.tbox(tw, 2.2, 0.15, 2.2, wood, 0, 4.2, 0); E.tbox(tw, 2.2, 0.7, 0.08, wood, 0, 4.35, 1.08);
+  for (const sx of [-1, 1]) E.tbox(tw, 0.1, 1.4, 0.1, wood, sx, 4.35, 1.0);
+  const rf = E.add(tw, new THREE.ConeGeometry(1.75, 0.9, 4), roof, 0, 6.2, 0); rf.rotation.y = Math.PI / 4;
+  // a few rocks on the shore
+  const r = E.prng(o.seed ?? 5);
+  for (let i = 0; i < 10; i++) { const a = r() * Math.PI * 2; E.add(g, new THREE.DodecahedronGeometry(0.4 + r() * 0.6), E.toon("#9a948a"), Math.cos(a) * (R + 0.6), 0.2, Math.sin(a) * (R + 0.6)); }
+  return { g, top };
+};

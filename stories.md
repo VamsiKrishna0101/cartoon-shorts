@@ -10,3 +10,4 @@
 | 2026-11-20 | TikTok gym | burpee | The burpee was a 1939 four-rep fitness test by physiologist Royal H. Burpee (army adopted it) → short sets with clean form |
 | 2026-11-26 | TikTok gym | kettlebell | Kettlebells (Russian girya) began as 1700s market counterweights for weighing crops; workers and circus strongmen swung them → kettlebell swing is a hip snap, arms just hold on |
 | 2026-11-28 | YouTube story | microwave | Percy Spencer (Raytheon, 1945) noticed a candy bar melt in his pocket by a radar magnetron, popped popcorn, exploded an egg in a coworker's face → invented the microwave oven; got a $2 patent bonus |
+| 2026-11-30 | TikTok gym | pilates | Joseph Pilates, interned on the Isle of Man in WWI, tied springs to hospital beds so bedridden men could exercise → the reformer; springs pull back the whole way, so move slow and your core can't cheat |
