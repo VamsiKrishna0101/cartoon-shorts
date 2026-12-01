@@ -673,3 +673,28 @@ export const reformer2D = (g, o = {}) => {
   if (n && k > 0.5) tension(g, cx + 385, rail + 10, t, (k - 0.5) * 2);
   return r;
 };
+
+// ---------------------------------------------------------------- sandow story
+/** magnifying glass held at (x, y) (the grip), lens up and out along angle rot (rad, 0 = straight up); s = size */
+export const magnifier2D = (g, x, y, s = 1, rot = 0.5) => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  stick(g, [[0, 20], [0, -70]], 16, "#6b4429");
+  ell(g, 0, -150, 80, 80, "rgba(200,235,255,0.55)", 0);
+  g.lineWidth = 22; g.strokeStyle = INK; g.beginPath(); g.arc(0, -150, 80, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 12; g.strokeStyle = "#d9a520"; g.beginPath(); g.arc(0, -150, 80, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 9; g.strokeStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(0, -150, 52, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+  g.restore();
+};
+/** marble pedestal from y = top down to the floor (975), centred on x */
+export const pedestal2D = (g, x = 300, top = 760, w = 230, col = "#f2efe8") => {
+  rr(g, x - w / 2 - 14, top, w + 28, 34, 8, shade(col, 0.92), 8);
+  rr(g, x - w / 2, top + 30, w, 975 - top - 60, 4, col, 8);
+  rr(g, x - w / 2 - 20, 975 - 36, w + 40, 36, 8, shade(col, 0.92), 8);
+};
+/** four-point twinkle star; t drives the pulse */
+export const sparkle2D = (g, x, y, s = 1, t = 0) => {
+  const k = s * (0.6 + 0.4 * Math.abs(Math.sin(t * 6)));
+  g.save(); g.translate(x, y); g.rotate(t * 1.5); g.scale(k, k);
+  g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 12 : 46; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.closePath(); g.fillStyle = "#fff6c8"; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.restore();
+};

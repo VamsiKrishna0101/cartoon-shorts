@@ -500,3 +500,102 @@ export const islandCamp = (E, parent, o = {}) => {
   for (let i = 0; i < 10; i++) { const a = r() * Math.PI * 2; E.add(g, new THREE.DodecahedronGeometry(0.4 + r() * 0.6), E.toon("#9a948a"), Math.cos(a) * (R + 0.6), 0.2, Math.sin(a) * (R + 0.6)); }
   return { g, top };
 };
+
+/** domed Victorian concert hall interior (round, tiered red seats, gold trim, pipe organ, hanging discs). Opens toward +z.
+ *  Stage top at y = o.stage (0.5). Returns { g, stage }. Use hallSeats() for crowd cards. */
+export const concertHall = (E, parent, o = {}) => {
+  const g = G(parent, o.x ?? 0, 0, o.z ?? 0), R = o.r ?? 18, stage = o.stage ?? 0.5;
+  const noShadow = (m) => { m.castShadow = false; return m; };
+  const fl = ground(E, g, E.PAINT.wood(), 2 * R + 4, 0.5); fl.position.y = 0.03;
+  // red carpet aisle in front of the stage
+  E.tbox(g, 1.6, 0.02, 9, E.toon("#a3283a"), 0, 0.03, 6);
+  // stage
+  E.tbox(g, 9, stage, 4.4, E.toon("#ffffff", E.PAINT.wood()), 0, 0, -1.2);
+  E.tbox(g, 9.1, 0.14, 0.14, E.toon("#d9a520"), 0, stage - 0.1, 1.0);
+  // tiers of red seats in an arc around the back
+  const plush = E.toon("#8a2b35"), gold = E.toon("#d9a520"), arc = Math.PI * 1.5, a0 = -Math.PI / 2 - arc / 2, segs = 30;
+  for (let i = 0; i < segs; i++) {
+    const a = a0 + (i + 0.5) * (arc / segs);
+    for (let s = 0; s < 5; s++) {
+      const r = 9.5 + s * 1.3, len = r * (arc / segs) * 1.04;
+      const m = E.tbox(g, len, 0.6 + s * 0.6, 1.3, s % 2 ? plush : E.toon("#9a3340"), Math.cos(a) * r, 0, Math.sin(a) * r);
+      m.rotation.y = -a + Math.PI / 2;
+      const t = E.tbox(g, len, 0.08, 0.1, gold, Math.cos(a) * (r + 0.62), 0.6 + s * 0.6, Math.sin(a) * (r + 0.62)); t.rotation.y = -a + Math.PI / 2;
+    }
+  }
+  // round wall painted with rows of arched boxes
+  const boxes = E.ctex("hallBoxes", 1024, 512, (c) => {
+    c.fillStyle = "#b8434d"; c.fillRect(0, 0, 1024, 512);
+    for (let row = 0; row < 3; row++) {
+      const y0 = 60 + row * 150;
+      c.fillStyle = "#e3b23c"; c.fillRect(0, y0 + 108, 1024, 12);
+      for (let i = 0; i < 8; i++) {
+        const x0 = 18 + i * 128;
+        c.fillStyle = "#3a1820"; c.beginPath(); c.moveTo(x0, y0 + 108); c.lineTo(x0, y0 + 40); c.arc(x0 + 46, y0 + 40, 46, Math.PI, 0); c.lineTo(x0 + 92, y0 + 108); c.fill();
+        c.fillStyle = "#ffd98a"; c.fillRect(x0 + 40, y0 + 30, 12, 12);
+      }
+    }
+  }, 6, 1);
+  const wall = noShadow(E.add(g, new THREE.CylinderGeometry(R, R, 14, 48, 1, true), E.toon("#ffffff", boxes, { side: THREE.BackSide }), 0, 7, 0));
+  wall.receiveShadow = false;
+  // dome with ribs
+  const ribs = E.ctex("hallDome", 512, 256, (c) => {
+    c.fillStyle = "#e9dcc4"; c.fillRect(0, 0, 512, 256);
+    c.fillStyle = "#c9b48e"; for (let i = 0; i < 16; i++) c.fillRect(i * 32, 0, 6, 256);
+    c.fillStyle = "#d9a520"; c.fillRect(0, 236, 512, 20);
+  }, 2, 1);
+  const dome = noShadow(E.add(g, new THREE.SphereGeometry(R, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), E.toon("#ffffff", ribs, { side: THREE.BackSide }), 0, 14, 0));
+  dome.receiveShadow = false;
+  // pipe organ at the back, above the tiers
+  const org = G(g, 0, 6.5, -15.8);
+  E.tbox(org, 8, 1.0, 1.0, E.toon("#6b4429", E.PAINT.wood()), 0, 0, 0);
+  for (let i = 0; i < 17; i++) { const x = -4 + i * 0.5, h = 2 + 2.6 * Math.cos(((i - 8) / 8) * 1.4); noShadow(E.cyl(org, 0.18, 0.18, h, gold, x, 1.0, 0.2, 12)); }
+  // hanging acoustic discs
+  const r = E.prng(o.seed ?? 4);
+  for (let i = 0; i < 14; i++) { const a = r() * Math.PI * 2, d = 3 + r() * 10;
+    const m = noShadow(E.add(g, new THREE.SphereGeometry(0.9, 14, 6), E.toon("#cfc6b8"), Math.cos(a) * d, 12.5 + r() * 2, Math.sin(a) * d)); m.scale.y = 0.3; }
+  return { g, stage };
+};
+/** seat spots on the concertHall tiers (local coords): [{x,y,z,row,i}] */
+export const hallSeats = (o = {}) => {
+  const arc = Math.PI * 1.5, a0 = -Math.PI / 2 - arc / 2, out = [];
+  for (let s = 0; s < 5; s++) for (let i = 0; i < 36; i++) {
+    const a = a0 + ((i + 0.5 + (s % 2) * 0.5) / 36) * arc, r = 9.5 + s * 1.3;
+    out.push({ x: Math.cos(a) * r, y: 0.6 + s * 0.6, z: Math.sin(a) * r, row: s, i });
+  }
+  return out;
+};
+
+/** "all show" mansion: columns, pediment and a giant golden front door, but a shabby plank back wall that can fall.
+ *  Faces +z. Returns { g, back, roof }: animate back.rotation.x = -k * PI/2 (falls backwards), roof.rotation.x = +k * 0.5. */
+export const showHouse = (E, parent, o = {}) => {
+  const g = G(parent, o.x ?? 0, 0, o.z ?? 0, o.ry ?? 0), w = o.w ?? 5, d = o.d ?? 4, h = o.h ?? 3.2;
+  const plaster = E.toon("#ffffff", E.PAINT.plaster(o.wall ?? "#f6efe2"));
+  E.tbox(g, w, h, 0.25, plaster, 0, 0, d / 2);                       // front wall
+  for (const s of [-1, 1]) E.tbox(g, 0.25, h, d, plaster, s * w / 2, 0, 0); // side walls
+  E.tbox(g, w + 0.8, 0.3, 1.6, E.toon("#e8e2d6"), 0, 0, d / 2 + 0.8);  // porch step
+  // columns + pediment
+  for (const x of [-1.9, -1.1, 1.1, 1.9]) E.cyl(g, 0.16, 0.19, h, E.toon("#ffffff", E.PAINT.marble()), x, 0.3, d / 2 + 1.3, 16);
+  const sh = new THREE.Shape(); sh.moveTo(-w / 2 - 0.4, 0); sh.lineTo(w / 2 + 0.4, 0); sh.lineTo(0, 1.2); sh.closePath();
+  const pg = new THREE.ExtrudeGeometry(sh, { depth: 1.9, bevelEnabled: false });
+  E.add(g, pg, E.toon("#ffffff", E.PAINT.marble()), 0, h + 0.3, d / 2 - 0.2);
+  E.tbox(g, w + 0.8, 0.3, 1.9, E.toon("#e8e2d6"), 0, h, d / 2 + 0.75);
+  // giant golden door + knob
+  E.tbox(g, 1.5, 2.6, 0.12, E.toon("#e3b23c"), 0, 0.3, d / 2 + 0.14);
+  E.tbox(g, 1.7, 0.18, 0.16, E.toon("#b8862a"), 0, 2.9, d / 2 + 0.15);
+  E.add(g, new THREE.SphereGeometry(0.09, 12, 8), E.toon("#fff1a8"), 0.5, 1.5, d / 2 + 0.24);
+  for (const s of [-1, 1]) E.tbox(g, 0.7, 0.9, 0.08, E.toon("#bfe0ff", null, { emissive: "#4a6a8a" }), s * 1.5, 1.5, d / 2 + 0.14);
+  // flat roof slab hinged at the front
+  const roof = G(g, 0, h, d / 2 + 0.1);
+  E.tbox(roof, w + 0.3, 0.2, d + 0.3, E.toon("#ffffff", E.PAINT.roof(o.roof ?? "#c4583a")), 0, 0, -d / 2 - 0.1);
+  // shabby back wall of planks, hinged at the bottom
+  const back = G(g, 0, 0, -d / 2);
+  const planks = E.ctex("shabbyPlanks", 256, 256, (c) => {
+    c.fillStyle = "#9a7a5a"; c.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#8a6a4a" : "#a5845f"; c.fillRect(i * 32, 0, 30, 256); }
+    c.fillStyle = "#5a4030"; for (let i = 0; i < 14; i++) c.fillRect((i * 53) % 240, (i * 97) % 240, 10, 10);
+    c.fillStyle = "#c9a46a"; c.fillRect(60, 120, 60, 40);
+  });
+  E.tbox(back, w - 0.2, h, 0.15, E.toon("#ffffff", planks), 0, 0, 0);
+  return { g, back, roof };
+};
