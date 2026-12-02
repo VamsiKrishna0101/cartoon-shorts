@@ -599,3 +599,71 @@ export const showHouse = (E, parent, o = {}) => {
   E.tbox(back, w - 0.2, h, 0.15, E.toon("#ffffff", planks), 0, 0, 0);
   return { g, back, roof };
 };
+
+// ---------------------------------------------------------------- harbor (lalanne)
+/** painted sea texture: blue with soft lighter wave dashes (scroll .offset to animate) */
+const seaTex = (E) => E.ctex("sea", 512, 512, (g, r) => {
+  g.fillStyle = "#3f8fc9"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 140; i++) { const x = r() * 512, y = r() * 512, w = 20 + r() * 50;
+    g.strokeStyle = r() < 0.6 ? "rgba(220,240,255,.35)" : "rgba(20,70,120,.25)"; g.lineWidth = 3 + r() * 3;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 6, x + w, y); g.stroke(); }
+});
+/** palm tree: curved trunk of stacked rings + drooping fronds */
+export const palm = (E, parent, x, z, h = 6, seed = 1) => {
+  const g = G(parent, x, 0, z, seed * 1.3), r = E.prng(seed * 7 + 3), bend = 0.6 + r() * 0.8;
+  const trunk = E.toon("#a8743f"), leaf = E.toon("#3f9a45"), n = 9;
+  let top = null;
+  for (let i = 0; i < n; i++) { const k = i / n, px = bend * k * k, py = h * k;
+    top = E.add(g, new THREE.CylinderGeometry(0.17 - 0.06 * k, 0.2 - 0.06 * k, h / n + 0.05, 8), trunk, px, py + h / n / 2, 0); }
+  const tx = bend, ty = h;
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + r();
+    const f = E.add(g, new THREE.ConeGeometry(0.35, 2.6, 4), leaf, tx + Math.cos(a) * 1.0, ty - 0.25, Math.sin(a) * 1.0);
+    f.rotation.set(Math.sin(a) * 1.9, 0, -Math.cos(a) * 1.9); f.scale.set(1, 1, 0.25); }
+  E.add(g, new THREE.SphereGeometry(0.28, 10, 8), E.toon("#6b4429"), tx, ty - 0.1, 0);
+  return g;
+};
+/** wooden rowboat, long axis = x (bow at +x). Rim at y 0.38, floor ~0.1. Two oars lie inside, blades sticking out past the stern.
+ *  Returns { g, oar } (oar blade tip world-local position for a perching bird). */
+export const rowboat = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z, o.ry ?? 0), col = o.col ?? "#e2453c";
+  const hull = E.add(g, new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), E.toon(col, null, { side: THREE.DoubleSide }), 0, 0.38, 0);
+  hull.scale.set(1.25, 0.48, 0.58);
+  const rim = E.add(g, new THREE.TorusGeometry(1, 0.06, 6, 40), E.toon("#f4f1ea"), 0, 0.38, 0); rim.rotation.x = Math.PI / 2; rim.scale.set(1.25, 0.58, 1);
+  const wood = E.toon("#ffffff", E.PAINT.wood());
+  E.tbox(g, 1.7, 0.03, 0.62, wood, 0, 0.06, 0, 0, 1);
+  for (const sx of [-0.5, 0.5]) E.tbox(g, 0.26, 0.05, 1.0, wood, sx, 0.24, 0, 0, 1);
+  const oarM = E.toon("#c99a5a");
+  for (const sz of [-0.2, 0.2]) {
+    const sh = E.add(g, new THREE.CylinderGeometry(0.028, 0.028, 2.4, 8), oarM, -0.35, 0.3, sz); sh.rotation.z = Math.PI / 2 + 0.08;
+    const bl = E.add(g, new THREE.BoxGeometry(0.5, 0.03, 0.16), oarM, -1.55, 0.38, sz); bl.rotation.z = 0.08;
+  }
+  return { g, blade: [-1.7, 0.42, 0.2] };
+};
+/** Long Beach style harbor: sea (z < 0) to the horizon, sand beach (z 0..10), wooden dock jutting out at x = o.dock,
+ *  palms on the beach, a long bridge and a big old ocean liner far out. Returns { sea, seaTex, dockTop, dockEnd } */
+export const harbor = (E, parent, o = {}) => {
+  const g = G(parent), DX = o.dock ?? 0, top = 1.05;
+  const t = seaTex(E).clone(); t.needsUpdate = true; t.repeat.set(60, 30);
+  const sea = E.add(g, new THREE.PlaneGeometry(700, 340), E.toon("#ffffff", t, { emissive: "#0e3a5c" }), 0, 0.05, -170);
+  sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true;
+  E.tbox(g, 700, 0.3, 12, E.toon("#ffffff", E.PAINT.sand()), 0, 0, 6, 0, 0.1);
+  const foam = E.tbox(g, 700, 0.08, 0.5, E.toon("#eaf6ff"), 0, 0.02, 0.1, 0, 1);
+  const wood = E.toon("#ffffff", E.PAINT.wood()), post = E.toon("#6b4429");
+  E.tbox(g, 3, 0.16, 18, wood, DX, top - 0.16, -3, 0, 1);
+  for (let z = 5; z >= -11; z -= 2) for (const sx of [-1.35, 1.35]) E.cyl(g, 0.11, 0.11, top + 1.2, post, DX + sx, -1.2, z, 8);
+  for (const sx of [-1.45, 1.45]) E.tbox(g, 0.08, 0.08, 18, post, DX + sx, top + 0.75, -3, 0, 1);
+  for (let z = 5; z >= -11; z -= 2) for (const sx of [-1.45, 1.45]) E.tbox(g, 0.08, 0.8, 0.08, post, DX + sx, top, z, 0, 1);
+  for (let i = 0; i < 9; i++) palm(E, g, DX - 16 + i * 4 + (i % 2) * 1.3, 4 + (i % 3) * 2.2, 5 + (i % 3), i + 1);
+  // bridge far out
+  const conc = E.toon("#e6e0d2");
+  E.tbox(g, 360, 1.4, 5, conc, 0, 14, -150, 0, 1);
+  for (let x = -170; x <= 170; x += 28) E.tbox(g, 2.2, 14, 2.2, conc, x, 0, -150, 0, 1);
+  // a big old liner moored at the side
+  const L = G(g, o.linerX ?? 80, 0, o.linerZ ?? -95, -0.25);
+  E.tbox(L, 70, 9, 12, E.toon("#2a2d33"), 0, 0, 0, 0, 1);
+  E.tbox(L, 70, 0.8, 12.1, E.toon("#c94f3a"), 0, 0, 0, 0, 1);
+  E.tbox(L, 56, 3, 10, E.toon("#f4f1ea"), 0, 9, 0, 0, 1);
+  E.tbox(L, 40, 2.6, 9, E.toon("#f4f1ea"), 0, 12, 0, 0, 1);
+  for (const fx of [-10, 6]) { E.cyl(L, 2.2, 2.4, 9, E.toon("#f2b33d"), fx, 14.6, 0, 16); E.cyl(L, 2.25, 2.25, 1.6, E.toon("#2a2d33"), fx, 22, 0, 16); }
+  return { sea, seaTex: t, dockTop: top, dockEnd: -11.5 };
+};

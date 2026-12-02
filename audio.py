@@ -164,6 +164,13 @@ def sfx(kind):
         f = 60 + 520 * (t / t[-1]) ** 1.6
         x = 2 * ((np.cumsum(f) / SR) % 1) - 1 + 0.3 * np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR)
         return lp_fast(x, 2200) * env(n, 0.2, 9, 1.0, 0.05) * 0.5
+    if kind == "splash":  # body hitting water: hiss burst + low plunge
+        n = int(0.7 * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+        return (lp_fast(x, 2600) * env(n, 0.003, 0.35) * 1.2 + lp_fast(x, 500) * env(n, 0.002, 0.15) * 1.4
+                + 0.5 * np.sin(2 * np.pi * (90 + 160 * np.exp(-t * 18)) * t) * env(n, 0.002, 0.12))
+    if kind == "paddle":  # small swim stroke slosh
+        n = int(0.25 * SR); x = rng.standard_normal(n)
+        return lp_fast(x, 1300) * env(n, 0.02, 0.12) * 0.8
     raise ValueError(kind)
 
 def main():

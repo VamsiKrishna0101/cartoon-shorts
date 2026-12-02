@@ -698,3 +698,68 @@ export const sparkle2D = (g, x, y, s = 1, t = 0) => {
   g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 12 : 46; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   g.closePath(); g.fillStyle = "#fff6c8"; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.restore();
 };
+
+// ---------------------------------------------------------------- lalanne story
+/** big phone battery; level 0..1 (bars), charging = lightning bolt pulse */
+export const battery2D = (g, level = 1, o = {}) => {
+  const x = o.x ?? 300, y = o.y ?? 520, s = o.s ?? 1, t = o.t ?? 0;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rr(g, -46, -250, 92, 40, 10, "#9aa1aa", 9);
+  rr(g, -130, -220, 260, 440, 30, "#f4f1ea", 12);
+  const col = level < 0.25 ? "#e2453c" : level < 0.55 ? "#ffb020" : "#2ab050";
+  const n = 5, on = Math.round(level * n);
+  for (let i = 0; i < n; i++) { const by = 180 - i * 80; rr(g, -100, by - 60, 200, 64, 12, i < on ? col : "#e3dfd6", 6); }
+  if (o.charging) { const k = 0.8 + 0.25 * Math.abs(Math.sin(t * 7));
+    g.save(); g.scale(k, k); g.beginPath(); g.moveTo(20, -150); g.lineTo(-60, 20); g.lineTo(-5, 20); g.lineTo(-25, 150); g.lineTo(60, -20); g.lineTo(5, -20); g.closePath();
+    g.fillStyle = "#ffe14a"; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); g.restore(); }
+  g.restore();
+};
+/** week board: 7 day boxes M..S, ticks appear for the first `ticks` days (fractional = drawing in), rest days get a little Z */
+export const weekBoard2D = (g, ticks = 0, rest = [5, 6]) => {
+  rr(g, 20, 300, 560, 300, 18, "#f8f8f4", 10); rr(g, 20, 580, 560, 22, 6, "#c9ccd2", 6);
+  const D = ["M", "T", "W", "T", "F", "S", "S"];
+  g.textAlign = "center"; g.textBaseline = "middle";
+  D.forEach((d, i) => { const cx = 70 + i * 77;
+    g.font = "bold 46px Arial Black, Arial, sans-serif"; g.fillStyle = "#2f3d8a"; g.fillText(d, cx, 360);
+    rr(g, cx - 30, 410, 60, 60, 10, "#ffffff", 6);
+    const k = Math.max(0, Math.min(1, ticks - i));
+    if (k > 0 && !rest.includes(i)) { g.lineWidth = 12; g.strokeStyle = "#2a9a50"; g.beginPath(); const a = Math.min(1, k * 2);
+      g.moveTo(cx - 18, 440); g.lineTo(cx - 18 + 14 * a, 440 + 16 * a); if (k > 0.5) { const b = (k - 0.5) * 2; g.lineTo(cx - 4 + 30 * b, 456 - 46 * b); } g.stroke(); }
+    if (k > 0 && rest.includes(i)) { g.font = "bold 40px Arial Black, Arial, sans-serif"; g.fillStyle = "#9aa1aa"; g.fillText("z", cx, 442); }
+  });
+};
+/** seagull, side view facing right; flap 0..1 wing phase, landed = wings folded */
+export const gull2D = (g, x = 300, y = 600, s = 1, o = {}) => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const fl = o.landed ? 0 : Math.sin((o.flap ?? 0) * Math.PI * 2);
+  if (o.landed) for (const lx of [-12, 12]) { g.lineWidth = 7; g.strokeStyle = "#f2a33a"; g.beginPath(); g.moveTo(lx, 40); g.lineTo(lx, 80); g.stroke(); }
+  ell(g, 0, 0, 80, 48, "#ffffff", 8);
+  ell(g, 66, -38, 36, 32, "#ffffff", 8);
+  g.beginPath(); g.moveTo(96, -42); g.lineTo(140, -32); g.lineTo(96, -26); g.closePath(); g.fillStyle = "#f2a33a"; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+  ell(g, 76, -46, 6, 7, INK, 0);
+  g.beginPath(); g.moveTo(-74, -6); g.lineTo(-120, -20); g.lineTo(-110, 14); g.closePath(); g.fillStyle = "#9aa1aa"; g.fill(); g.lineWidth = 6; g.stroke();
+  g.beginPath();
+  if (o.landed) { g.moveTo(-40, -14); g.quadraticCurveTo(10, -30, 40, -6); g.quadraticCurveTo(0, 20, -50, 10); }
+  else { g.moveTo(-30, -10); g.quadraticCurveTo(-20, -10 - 120 * fl, 40 - 30 * Math.abs(fl), -20 - 150 * fl); g.quadraticCurveTo(20, -10 - 40 * fl, 30, -6); }
+  g.closePath(); g.fillStyle = "#c9ced6"; g.fill(); g.lineWidth = 6; g.stroke();
+  g.restore();
+};
+/** white foam ring around a swimmer at the waterline (card sole line = water); t seconds, k stroke 0..1 splash */
+export const swimFoam2D = (g, t, k = 0, x = 300, y = 950) => {
+  for (let i = 0; i < 3; i++) { const q = (t * 0.8 + i / 3) % 1;
+    g.globalAlpha = 1 - q; ell(g, x, y, 170 + q * 220, 26 + q * 26, null, 7 - q * 4); }
+  g.globalAlpha = 1;
+  ell(g, x, y, 170, 30, null, 9);
+  for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.15 + 0.7 * i / 6), d = 140 + 90 * k, r = 16 * (1 - k) + 6;
+    if (k > 0.05 && k < 0.95) ell(g, x + Math.cos(a) * d, y - 40 + Math.sin(a) * d * 0.9 * Math.sin(k * Math.PI), r, r * 1.2, "#bfe8ff", 5); }
+};
+/** splash column when something lands in water; t 0..1 */
+export const splashUp2D = (g, t, x = 300, y = 950) => {
+  const rise = Math.sin(Math.min(1, t * 1.25) * Math.PI);
+  if (rise > 0.02) { g.beginPath(); g.moveTo(x - 230, y);
+    for (let i = 0; i <= 14; i++) { const h = (i % 2 ? 380 : 190) * rise * (0.7 + 0.3 * Math.sin(i * 1.7)); g.lineTo(x - 230 + 460 * i / 14, y - h); }
+    g.lineTo(x + 230, y); g.closePath(); g.fillStyle = "#bfe8ff"; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); }
+  for (let i = 0; i < 10; i++) { const a = -Math.PI * (0.1 + 0.8 * i / 9), d = 120 + 330 * t, r = 22 * (1 - t) + 6;
+    const py = y - 60 + d * Math.sin(a) + 600 * t * t; if (t > 0.08 && py < y) ell(g, x + d * Math.cos(a), py, r, r * 1.25, "#bfe8ff", 6); }
+  ell(g, x, y - 6, 230 + 80 * t, 34, "#eaf6ff", 7);
+};
