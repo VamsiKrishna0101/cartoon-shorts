@@ -763,3 +763,55 @@ export const splashUp2D = (g, t, x = 300, y = 950) => {
     const py = y - 60 + d * Math.sin(a) + 600 * t * t; if (t > 0.08 && py < y) ell(g, x + d * Math.cos(a), py, r, r * 1.25, "#bfe8ff", 6); }
   ell(g, x, y - 6, 230 + 80 * t, 34, "#eaf6ff", 7);
 };
+
+// ---------------------------------------------------------------- halteres story
+/** ancient Greek jumping weight (haltere): a dark stone half-moon with a grip notch, drawn centred on a hand (x, y) */
+export const haltere2D = (g, x, y, s = 1, rot = 0) => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.beginPath(); g.moveTo(-70, -20); g.quadraticCurveTo(-74, 46, 0, 50); g.quadraticCurveTo(74, 46, 70, -20);
+  g.quadraticCurveTo(40, -34, 26, -6); g.quadraticCurveTo(0, 12, -26, -6); g.quadraticCurveTo(-40, -34, -70, -20); g.closePath();
+  g.fillStyle = "#8a8378"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.moveTo(-50, 26); g.quadraticCurveTo(0, 42, 50, 26); g.lineWidth = 10; g.strokeStyle = "rgba(60,50,60,.35)"; g.stroke();
+  ell(g, -36, 4, 9, 6, "#a59e92", 0);
+  g.restore();
+};
+/** giant wooden slingshot (front view), pull 0..1 drags the pouch down, snap > 0 flings it up; a small rock in the pouch */
+export const slingshot2D = (g, pull = 0, o = {}) => {
+  const wood = "#a0683c", band = "#e2453c";
+  stick(g, [[300, 975], [300, 620]], 34, wood);
+  stick(g, [[300, 640], [190, 470], [170, 330]], 30, wood);
+  stick(g, [[300, 640], [410, 470], [430, 330]], 30, wood);
+  const py = 360 + 330 * pull - (o.snap ?? 0) * 220;
+  stick(g, [[170, 350], [300, py]], 8, band); stick(g, [[430, 350], [300, py]], 8, band);
+  rr(g, 255, py - 22, 90, 44, 18, "#6b4429", 6);
+  if (o.rock !== false) ell(g, 300, py - 30, 30, 26, "#8a8378", 6);
+};
+/** measuring board on a stand: a ruler with two landing flags; k 0..1 slides the second flag out, label pops when k > .7 */
+export const tape2D = (g, k = 1, label = "+17 cm") => {
+  g.fillStyle = "#6b4429"; g.fillRect(140, 560, 26, 415); g.fillRect(434, 560, 26, 415);
+  rr(g, 40, 430, 520, 150, 14, "#fbf6ea", 10);
+  rr(g, 70, 520, 460, 36, 6, "#f2c94c", 6);
+  g.strokeStyle = INK; g.lineWidth = 4;
+  for (let i = 0; i <= 23; i++) { const x = 80 + i * 19.5; g.beginPath(); g.moveTo(x, 520); g.lineTo(x, i % 5 ? 534 : 546); g.stroke(); }
+  const flag = (x, col) => { stick(g, [[x, 556], [x, 455]], 6, "#3b3f46"); g.beginPath(); g.moveTo(x, 455); g.lineTo(x + 50, 472); g.lineTo(x, 489); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); };
+  const xb = 190, xr = xb + 230 * Math.min(1, k);
+  flag(xb, "#3c8ad2"); flag(xr, "#e2453c");
+  if (k > 0.7) {
+    const a = Math.min(1, (k - 0.7) / 0.3);
+    g.save(); g.translate(300, 380); g.scale(0.6 + 0.4 * a, 0.6 + 0.4 * a);
+    rr(g, -150, -60, 300, 110, 30, "#e2453c", 9);
+    g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 74px Arial Black, Arial, sans-serif"; g.fillText(label, 0, -4, 270);
+    g.restore();
+  }
+};
+/** crack lines radiating from a point (a cartoon "crack!" on a hard landing) */
+export const crack2D = (g, t, x = 300, y = 900) => {
+  const k = Math.min(1, t * 1.6);
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI * (0.15 + 0.7 * i / 4), r = 70 + 110 * k;
+    g.beginPath(); g.moveTo(x, y);
+    g.lineTo(x + Math.cos(a) * r * 0.45 + 14, y + Math.sin(a) * r * 0.45); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    g.lineWidth = 16; g.strokeStyle = INK; g.stroke(); g.lineWidth = 8; g.strokeStyle = "#fff3b0"; g.stroke();
+  }
+};

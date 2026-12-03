@@ -667,3 +667,23 @@ export const harbor = (E, parent, o = {}) => {
   for (const fx of [-10, 6]) { E.cyl(L, 2.2, 2.4, 9, E.toon("#f2b33d"), fx, 14.6, 0, 16); E.cyl(L, 2.25, 2.25, 1.6, E.toon("#2a2d33"), fx, 22, 0, 16); }
   return { sea, seaTex: t, dockTop: top, dockEnd: -11.5 };
 };
+
+/** ancient long-jump pit: packed-earth runway along -x, a white take-off board at x = 0, a sand pit from x = 0.6 to 0.6 + len, low stone kerb */
+export const jumpPit = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z), len = o.len ?? 8, w = o.w ?? 2.4, run = o.run ?? 16;
+  E.tbox(g, run, 0.03, 1.4, E.toon("#c69a6a"), -run / 2, 0, 0, 0, 2);
+  E.tbox(g, 0.25, 0.05, 1.4, E.toon("#f4f1ea"), 0.05, 0, 0);
+  const sand = E.toon("#ffffff", E.PAINT.sand());
+  E.tbox(g, len, 0.06, w, sand, 0.6 + len / 2, 0, 0, 0, 2);
+  const stone = E.toon("#ffffff", E.PAINT.stone());
+  for (const sz of [-1, 1]) E.tbox(g, len + 0.4, 0.14, 0.2, stone, 0.6 + len / 2, 0, sz * (w / 2 + 0.1));
+  for (const sx of [0.5, 0.7 + len]) E.tbox(g, 0.2, 0.14, w + 0.4, stone, sx, 0, 0);
+  return g;
+};
+/** wooden plyo box for box jumps; top at y = h */
+export const plyoBox = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z), h = o.h ?? 0.6;
+  E.tbox(g, o.w ?? 0.75, h, o.d ?? 0.6, E.toon("#ffffff", E.PAINT.wood()), 0, 0, 0, 0, 1);
+  E.tbox(g, (o.w ?? 0.75) + 0.02, 0.05, (o.d ?? 0.6) + 0.02, E.toon(o.top ?? "#2f3338"), 0, h - 0.02, 0);
+  return { g, top: h + 0.03 };
+};
