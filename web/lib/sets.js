@@ -687,3 +687,23 @@ export const plyoBox = (E, parent, x = 0, z = 0, o = {}) => {
   E.tbox(g, (o.w ?? 0.75) + 0.02, 0.05, (o.d ?? 0.6) + 0.02, E.toon(o.top ?? "#2f3338"), 0, h - 0.02, 0);
   return { g, top: h + 0.03 };
 };
+
+/** Indian village akhara (wrestling pit): a sunken square of soft red-brown earth with a low mud rim, a clay pot and a mace (gada)
+ *  leaning on a post. Centred on (x, z). Returns the group. */
+export const akhara = (E, parent, x = 0, z = 0, o = {}) => {
+  const g = G(parent, x, 0, z), S = o.size ?? 7;
+  const earth = E.ctex("akharaEarth", 512, 512, (c) => {
+    c.fillStyle = "#b86a44"; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2200; i++) { c.fillStyle = i % 2 ? "rgba(90,40,20,.16)" : "rgba(255,210,170,.16)"; c.fillRect((i * 97) % 512, (i * 211) % 512, 3 + (i % 4), 2 + (i % 3)); }
+  });
+  const pit = ground(E, g, earth, S, 0.4); pit.position.y = 0.03;
+  const rim = E.toon("#ffffff", E.PAINT.plaster("#d9b98c"));
+  for (const s of [-1, 1]) { E.tbox(g, S + 0.5, 0.22, 0.25, rim, 0, 0, s * (S / 2 + 0.12)); E.tbox(g, 0.25, 0.22, S, rim, s * (S / 2 + 0.12), 0, 0); }
+  const post = G(g, -S / 2 - 0.9, 0, -S / 2 + 0.6);
+  E.cyl(post, 0.07, 0.09, 1.6, E.toon("#8a5a3a"), 0, 0, 0, 10);
+  const gada = G(g, -S / 2 - 0.6, 0, -S / 2 + 0.7); gada.rotation.z = 0.25;
+  E.cyl(gada, 0.04, 0.05, 1.0, E.toon("#6b4429"), 0, 0, 0, 10);
+  E.add(gada, new THREE.SphereGeometry(0.26, 16, 12), E.toon("#7a7f86"), 0, 1.15, 0);
+  E.add(g, new THREE.SphereGeometry(0.28, 16, 12), E.toon("#b5653a"), S / 2 + 0.8, 0.26, -S / 2 + 0.8);
+  return g;
+};

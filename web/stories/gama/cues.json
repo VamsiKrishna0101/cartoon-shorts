@@ -1,0 +1,247 @@
+{
+ "tail": 0.8,
+ "music": {
+  "bpm": 118,
+  "root": 7,
+  "mode": "major",
+  "stop": [
+   9,
+   -0.05
+  ],
+  "drone_after": true
+ },
+ "sfx": [
+  {
+   "at": [
+    0,
+    0.05
+   ],
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "at": [
+    0,
+    0.3
+   ],
+   "type": "grunt",
+   "gain": 0.5
+  },
+  {
+   "at": [
+    0,
+    1.6
+   ],
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "at": [
+    0,
+    1.7
+   ],
+   "type": "crowd",
+   "gain": 0.3
+  },
+  {
+   "at": [
+    0,
+    2.95
+   ],
+   "type": "ting",
+   "gain": 0.45
+  },
+  {
+   "at": [
+    0,
+    3.3
+   ],
+   "type": "clank",
+   "gain": 0.35
+  },
+  {
+   "at": [
+    1,
+    -0.05
+   ],
+   "type": "flash",
+   "gain": 1.0
+  },
+  {
+   "at": [
+    1,
+    0.1
+   ],
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "at": [
+    2,
+    0.0
+   ],
+   "type": "ting",
+   "gain": 0.4
+  },
+  {
+   "at": [
+    2,
+    0.1
+   ],
+   "type": "crowd",
+   "gain": 0.45
+  },
+  {
+   "at": [
+    3,
+    0.0
+   ],
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "at": [
+    3,
+    2.7
+   ],
+   "type": "pop",
+   "gain": 0.4
+  },
+  {
+   "at": [
+    3,
+    3.0
+   ],
+   "type": "grunt",
+   "gain": 0.35
+  },
+  {
+   "at": [
+    4,
+    0.1
+   ],
+   "type": "crowd",
+   "gain": 0.25
+  },
+  {
+   "at": [
+    5,
+    0.27
+   ],
+   "type": "thunk",
+   "gain": 0.55
+  },
+  {
+   "at": [
+    5,
+    0.67
+   ],
+   "type": "thunk",
+   "gain": 0.55
+  },
+  {
+   "at": [
+    5,
+    1.07
+   ],
+   "type": "thunk",
+   "gain": 0.55
+  },
+  {
+   "at": [
+    5,
+    1.5
+   ],
+   "type": "crowd",
+   "gain": 0.45
+  },
+  {
+   "at": [
+    6,
+    -0.05
+   ],
+   "type": "flash",
+   "gain": 1.0
+  },
+  {
+   "at": [
+    6,
+    0.7
+   ],
+   "type": "ting",
+   "gain": 0.45
+  },
+  {
+   "at": [
+    7,
+    0.0
+   ],
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "at": [
+    7,
+    1.2
+   ],
+   "type": "pop",
+   "gain": 0.35
+  },
+  {
+   "at": [
+    8,
+    0.0
+   ],
+   "type": "beep",
+   "gain": 0.25
+  },
+  {
+   "at": [
+    8,
+    2.0
+   ],
+   "type": "ting",
+   "gain": 0.4
+  },
+  {
+   "at": [
+    9,
+    -0.05
+   ],
+   "type": "flash",
+   "gain": 1.0
+  },
+  {
+   "at": [
+    9,
+    0.0
+   ],
+   "type": "sting",
+   "gain": 0.5
+  },
+  {
+   "at": [
+    10,
+    0.0
+   ],
+   "type": "thunk",
+   "gain": 0.5
+  },
+  {
+   "at": [
+    10,
+    0.1
+   ],
+   "type": "ting",
+   "gain": 0.55
+  },
+  {
+   "at": [
+    10,
+    0.5
+   ],
+   "type": "crowd",
+   "gain": 0.35
+  }
+ ]
+}

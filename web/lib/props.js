@@ -815,3 +815,27 @@ export const crack2D = (g, t, x = 300, y = 900) => {
     g.lineWidth = 16; g.strokeStyle = INK; g.stroke(); g.lineWidth = 8; g.strokeStyle = "#fff3b0"; g.stroke();
   }
 };
+
+// ---------------------------------------------------------------- gama story
+/** huge lumpy grey boulder centred on (x, y) (y = its middle); s scales; wob 0..1 adds a strain wobble */
+export const boulder2D = (g, x, y, s = 1, rot = 0) => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.beginPath(); g.moveTo(-150, 40); g.quadraticCurveTo(-170, -60, -90, -100); g.quadraticCurveTo(-20, -140, 60, -110);
+  g.quadraticCurveTo(160, -90, 155, 10); g.quadraticCurveTo(160, 90, 60, 100); g.quadraticCurveTo(-40, 120, -110, 95); g.quadraticCurveTo(-160, 80, -150, 40); g.closePath();
+  g.fillStyle = "#8f8a82"; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.moveTo(-120, 60); g.quadraticCurveTo(0, 105, 130, 50); g.lineWidth = 16; g.strokeStyle = "rgba(60,50,60,.3)"; g.stroke();
+  ell(g, -60, -50, 26, 14, "#b0aba2", 0, -0.3); ell(g, 50, -10, 10, 8, "#6f6a63", 0); ell(g, -20, 30, 8, 6, "#6f6a63", 0);
+  g.lineWidth = 5; g.strokeStyle = INK; g.beginPath(); g.moveTo(80, -70); g.lineTo(100, -40); g.lineTo(90, -20); g.stroke();
+  g.restore();
+};
+/** small side-view cartoon car standing on (x, y) (y = tyre bottom), facing right */
+export const carSide2D = (g, x, y, s = 1, col = "#3bceac") => {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  rr(g, -150, -110, 300, 70, 26, col, 8);
+  g.beginPath(); g.moveTo(-90, -108); g.lineTo(-60, -170); g.lineTo(60, -170); g.lineTo(95, -108); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.moveTo(-70, -112); g.lineTo(-50, -156); g.lineTo(-5, -156); g.lineTo(-5, -112); g.closePath(); g.fillStyle = "#bfe0ff"; g.fill(); g.lineWidth = 6; g.stroke();
+  g.beginPath(); g.moveTo(8, -112); g.lineTo(8, -156); g.lineTo(52, -156); g.lineTo(78, -112); g.closePath(); g.fill(); g.stroke();
+  ell(g, 140, -85, 12, 10, "#fff4c0", 5); ell(g, -142, -85, 9, 9, "#ff5a5f", 5);
+  for (const wx of [-85, 85]) { ell(g, wx, -36, 36, 36, "#26292d", 8); ell(g, wx, -36, 14, 14, "#c9ccd2", 5); }
+  g.restore();
+};
